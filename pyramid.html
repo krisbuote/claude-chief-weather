@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade Pyramid Builder — Squamish</title>
+  <link rel="stylesheet" href="pyramid-style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="20,3 38,37 2,37" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <polyline points="20,3 26,22 20,18 14,22 20,3" fill="currentColor" opacity="0.4"/>
+        </svg>
+        <div>
+          <h1>Grade Pyramid</h1>
+          <p class="subtitle">Squamish, BC — Tick Tracker &amp; Route Suggestions</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="nav-link">Weather →</a>
+        <button class="btn-ghost" id="btn-reset" title="Reset all ticks">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Log a climb -->
+    <section class="section">
+      <h2 class="section-title">Log a Climb</h2>
+      <div class="log-form card">
+        <div class="log-row">
+          <div class="field-group">
+            <label for="grade-select">Grade</label>
+            <select id="grade-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="style-select">Style</label>
+            <select id="style-select">
+              <option value="redpoint">Redpoint</option>
+              <option value="onsight">Onsight</option>
+              <option value="flash">Flash</option>
+              <option value="toprope">Top-rope</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="route-name">Route name (optional)</label>
+            <input id="route-name" type="text" placeholder="e.g. Exasperator" autocomplete="off" />
+          </div>
+          <button class="btn-primary" id="btn-log">Log It</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pyramid visualization -->
+    <section class="section">
+      <h2 class="section-title">Your Pyramid</h2>
+      <div class="pyramid-wrap card">
+        <div id="pyramid-empty" class="pyramid-empty">
+          <p>Log some climbs to build your pyramid.</p>
+          <p class="hint">A healthy pyramid has ~2× more routes at each grade below your project.</p>
+        </div>
+        <div id="pyramid-chart"></div>
+        <div class="pyramid-legend">
+          <span class="legend-dot dot-solid"></span>Solid
+          <span class="legend-dot dot-working"></span>Working
+          <span class="legend-dot dot-gap"></span>Gap
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats row -->
+    <section class="section" id="stats-section" style="display:none">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total ticks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-highest">—</div>
+          <div class="stat-label">Highest grade</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-pyramid">—</div>
+          <div class="stat-label">Pyramid health</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-gaps">0</div>
+          <div class="stat-label">Grade gaps</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Suggestions -->
+    <section class="section" id="suggestions-section">
+      <h2 class="section-title">Squamish Routes to Tick Next</h2>
+      <div id="suggestions-empty" class="suggestions-empty card">
+        <p>Log a climb to get personalised route suggestions.</p>
+      </div>
+      <div id="suggestions-list"></div>
+    </section>
+
+    <!-- Tick log -->
+    <section class="section" id="log-section" style="display:none">
+      <h2 class="section-title">Tick List <span class="section-count" id="log-count"></span></h2>
+      <div id="log-list" class="log-list card"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Routes sourced from Mountain Project / local knowledge · Squamish, BC</p>
+  </footer>
+
+  <script src="pyramid-app.js"></script>
+</body>
+</html>
