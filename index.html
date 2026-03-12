@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chief Weather — Squamish Climbing Conditions</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="20,3 38,37 2,37" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <polyline points="20,3 26,22 20,18 14,22 20,3" fill="currentColor" opacity="0.4"/>
+        </svg>
+        <div>
+          <h1>Chief Weather</h1>
+          <p class="subtitle">Squamish, BC — Rock Climbing Forecast</p>
+        </div>
+      </div>
+      <div class="last-updated" id="last-updated">Loading...</div>
+    </div>
+  </header>
+
+  <main>
+    <div id="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Fetching conditions from Squamish...</p>
+    </div>
+
+    <div id="error" class="error-state hidden">
+      <p>⚠️ Failed to load weather data. Please check your connection and try again.</p>
+      <button onclick="loadWeather()">Retry</button>
+    </div>
+
+    <div id="content" class="hidden">
+      <!-- Climb Score Banner -->
+      <section class="climb-score-section">
+        <div class="climb-score-card" id="score-card">
+          <div class="score-label">Today's Climb Score</div>
+          <div class="score-value" id="score-value">--</div>
+          <div class="score-verdict" id="score-verdict">Calculating...</div>
+          <div class="score-reasons" id="score-reasons"></div>
+        </div>
+      </section>
+
+      <!-- Current Conditions -->
+      <section class="section">
+        <h2 class="section-title">Current Conditions</h2>
+        <div class="current-grid">
+          <div class="condition-card primary">
+            <div class="condition-icon" id="current-icon">☁️</div>
+            <div class="condition-desc" id="current-desc">--</div>
+            <div class="condition-temp" id="current-temp">--°C</div>
+            <div class="condition-feels" id="current-feels">Feels like --°C</div>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-icon">💧</span>
+              <span class="metric-label">Humidity</span>
+              <span class="metric-value" id="humidity">--%</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-icon">🌬️</span>
+              <span class="metric-label">Wind</span>
+              <span class="metric-value" id="wind">-- km/h</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-icon">🌡️</span>
+              <span class="metric-label">Dew Point</span>
+              <span class="metric-value" id="dewpoint">--°C</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-icon">☔</span>
+              <span class="metric-label">Precip (24h)</span>
+              <span class="metric-value" id="precip">-- mm</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-icon">☀️</span>
+              <span class="metric-label">UV Index</span>
+              <span class="metric-value" id="uv">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-icon">🧊</span>
+              <span class="metric-label">Freezing Level</span>
+              <span class="metric-value" id="freezing">-- m</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rock Condition Alerts -->
+      <section class="section" id="alerts-section">
+        <h2 class="section-title">Rock Condition Alerts</h2>
+        <div class="alerts-list" id="alerts-list"></div>
+      </section>
+
+      <!-- Hourly Forecast -->
+      <section class="section">
+        <h2 class="section-title">Today's Hourly Forecast</h2>
+        <div class="hourly-scroll">
+          <div class="hourly-list" id="hourly-list"></div>
+        </div>
+      </section>
+
+      <!-- 7-Day Forecast -->
+      <section class="section">
+        <h2 class="section-title">7-Day Outlook</h2>
+        <div class="forecast-list" id="forecast-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>Weather data from <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · Squamish, BC (49.70°N, 123.16°W)</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
