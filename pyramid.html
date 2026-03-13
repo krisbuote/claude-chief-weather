@@ -102,6 +102,31 @@
       <div id="suggestions-list"></div>
     </section>
 
+    <!-- Import -->
+    <section class="section">
+      <h2 class="section-title">
+        Bulk Import
+        <button class="btn-ghost btn-sm" id="btn-import-toggle">+ Expand</button>
+      </h2>
+      <div id="import-section" class="import-section card">
+        <p class="import-hint">
+          Paste one route per line. Include the YDS grade and/or a known Squamish route name.<br>
+          <span class="import-example">Examples: &nbsp;<code>5.10a Exasperator</code> &nbsp;·&nbsp; <code>Cobra Crack 5.12c</code> &nbsp;·&nbsp; <code>Angel's Crest</code></span>
+        </p>
+        <textarea id="import-textarea" class="import-textarea" rows="6"
+          placeholder="5.9 Exasperator&#10;Angel's Crest&#10;5.10d Freeway&#10;Cobra Crack 5.12c"></textarea>
+        <div class="import-actions">
+          <button class="btn-primary" id="btn-import-preview">Preview Import</button>
+        </div>
+        <div id="import-preview" style="display:none">
+          <div id="import-preview-body"></div>
+          <div class="import-actions" style="margin-top:0.75rem">
+            <button class="btn-primary btn-green" id="btn-import-confirm" disabled>Confirm Import</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Tick log -->
     <section class="section" id="log-section" style="display:none">
       <h2 class="section-title">Tick List <span class="section-count" id="log-count"></span></h2>

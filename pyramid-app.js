@@ -419,7 +419,9 @@ function renderSuggestions(counts, topIdx) {
           <div class="route-right">
             <span class="route-grade-badge">${route.grade}</span>
             <button class="btn-tick ${isTicked ? 'ticked-btn' : ''}"
-              onclick="tickRouteByName(${JSON.stringify(route.name)}, ${JSON.stringify(route.grade)})">
+              data-action="tick-route"
+              data-route-name="${route.name.replace(/"/g, '&quot;')}"
+              data-route-grade="${route.grade}">
               ${isTicked ? '✓ Ticked' : '+ Tick'}
             </button>
           </div>
@@ -455,7 +457,7 @@ function renderLog() {
         <span class="log-route-name">${routeDisplay}</span>
         <span class="log-style style-${t.style}">${t.style}</span>
         <span style="font-size:0.72rem;color:var(--text-muted)">${dateStr}</span>
-        <button class="btn-remove" onclick="removeTick(${t.id})" title="Remove">✕</button>
+        <button class="btn-remove" data-action="remove-tick" data-tick-id="${t.id}" title="Remove">✕</button>
       </div>
     `;
   }).join('');
@@ -472,7 +474,7 @@ function populateGradeSelect() {
 }
 
 // ============================================================
-//  Event listeners
+//  Event listeners — log form
 // ============================================================
 document.getElementById('btn-log').addEventListener('click', () => {
   const grade = document.getElementById('grade-select').value;
@@ -493,6 +495,138 @@ document.getElementById('btn-reset').addEventListener('click', () => {
     tickedRouteNames = new Set();
     saveTicks();
     render();
+  }
+});
+
+// ============================================================
+//  Event delegation — suggestions tick buttons
+// ============================================================
+document.getElementById('suggestions-list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action="tick-route"]');
+  if (!btn) return;
+  const name  = btn.dataset.routeName;
+  const grade = btn.dataset.routeGrade;
+  tickRouteByName(name, grade);
+});
+
+// ============================================================
+//  Event delegation — log remove buttons
+// ============================================================
+document.getElementById('log-list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action="remove-tick"]');
+  if (!btn) return;
+  removeTick(Number(btn.dataset.tickId));
+});
+
+// ============================================================
+//  Import feature
+// ============================================================
+
+// Build a name→route lookup for fast matching
+const ROUTE_BY_NAME = new Map(ROUTES.map(r => [r.name.toLowerCase(), r]));
+
+// Accepted grade patterns: 5.9, 5.10a, 5.10A  (case-insensitive)
+const GRADE_RE = /\b(5\.\d{1,2}[a-dA-D]?)\b/;
+
+/**
+ * Parse an import blob. Each line is one of:
+ *   "5.10a Exasperator"  — explicit grade first
+ *   "Exasperator 5.10a"  — explicit grade last
+ *   "Exasperator"        — no grade, try DB lookup
+ *   "#..."               — comment / header, skip
+ *
+ * Returns array of { name, grade, style:'redpoint', matched:bool }
+ */
+function parseImport(text) {
+  const results = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    const gradeMatch = line.match(GRADE_RE);
+    const grade = gradeMatch ? gradeMatch[1].toLowerCase() : null;
+    // normalise grade: 5.10A → 5.10a
+    const normGrade = grade ? grade.toLowerCase() : null;
+
+    // Route name = line with the grade token stripped
+    const nameRaw = gradeMatch ? line.replace(gradeMatch[0], '').trim() : line;
+    const name = nameRaw.replace(/^[-–—,]+|[-–—,]+$/g, '').trim();
+
+    if (!name && !normGrade) continue;
+
+    // Try DB match by name
+    const dbRoute = ROUTE_BY_NAME.get(name.toLowerCase());
+    const finalGrade = normGrade
+      ? (GRADES.includes(normGrade) ? normGrade : null)
+      : (dbRoute ? dbRoute.grade : null);
+
+    if (!finalGrade) continue;   // can't determine grade — skip
+
+    results.push({
+      name: dbRoute ? dbRoute.name : name,   // prefer canonical casing
+      grade: finalGrade,
+      style: 'redpoint',
+      matched: !!dbRoute,
+    });
+  }
+  return results;
+}
+
+function showImportPreview(parsed) {
+  const preview = document.getElementById('import-preview');
+  const previewBody = document.getElementById('import-preview-body');
+  const btnConfirm = document.getElementById('btn-import-confirm');
+
+  if (parsed.length === 0) {
+    previewBody.innerHTML = '<p class="import-note">Nothing recognised. Make sure each line has a grade (e.g. <code>5.10a Exasperator</code>) or matches a known Squamish route name.</p>';
+    btnConfirm.disabled = true;
+  } else {
+    const dupes = parsed.filter(r => tickedRouteNames.has(r.name.toLowerCase())).length;
+    const newCount = parsed.length - dupes;
+    previewBody.innerHTML = `
+      <p class="import-note">${parsed.length} route${parsed.length !== 1 ? 's' : ''} found &nbsp;·&nbsp; <strong>${newCount} new</strong>${dupes ? ` &nbsp;·&nbsp; ${dupes} already ticked (will be skipped)` : ''}</p>
+      <div class="import-table">
+        ${parsed.map(r => {
+          const isDupe = tickedRouteNames.has(r.name.toLowerCase());
+          return `<div class="import-row ${isDupe ? 'import-dupe' : ''}">
+            <span class="import-row-grade">${r.grade}</span>
+            <span class="import-row-name">${r.name}</span>
+            <span class="import-row-status">${isDupe ? '↩ skip' : r.matched ? '✓ matched' : '+ new'}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+    btnConfirm.disabled = newCount === 0;
+  }
+  preview.style.display = '';
+  btnConfirm.dataset.pendingJson = JSON.stringify(parsed);
+}
+
+document.getElementById('btn-import-preview').addEventListener('click', () => {
+  const text = document.getElementById('import-textarea').value;
+  const parsed = parseImport(text);
+  showImportPreview(parsed);
+});
+
+document.getElementById('btn-import-confirm').addEventListener('click', () => {
+  const parsed = JSON.parse(document.getElementById('btn-import-confirm').dataset.pendingJson || '[]');
+  let added = 0;
+  for (const r of parsed) {
+    if (!tickedRouteNames.has(r.name.toLowerCase())) {
+      addTick(r.grade, r.style, r.name);
+      added++;
+    }
+  }
+  document.getElementById('import-textarea').value = '';
+  document.getElementById('import-preview').style.display = 'none';
+  document.getElementById('import-section').classList.remove('open');
+  if (added > 0) render();
+});
+
+document.getElementById('btn-import-toggle').addEventListener('click', () => {
+  const sec = document.getElementById('import-section');
+  sec.classList.toggle('open');
+  if (!sec.classList.contains('open')) {
+    document.getElementById('import-preview').style.display = 'none';
   }
 });
 

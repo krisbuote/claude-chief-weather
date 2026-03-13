@@ -406,6 +406,77 @@ main {
 }
 .btn-remove:hover { opacity: 1; color: var(--red); }
 
+/* === Import === */
+.btn-sm { padding: 0.25rem 0.65rem; font-size: 0.75rem; }
+
+.import-section {
+  overflow: hidden;
+  max-height: 0;
+  padding: 0 1.25rem;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+.import-section.open {
+  max-height: 700px;
+  padding: 1.1rem 1.25rem;
+}
+.import-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+.import-example { font-size: 0.78rem; }
+.import-example code {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05rem 0.4rem;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+.import-textarea {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: monospace;
+  padding: 0.65rem 0.9rem;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+  line-height: 1.55;
+}
+.import-textarea:focus { border-color: var(--accent); }
+.import-actions { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.65rem; }
+.btn-green { background: var(--green); }
+.btn-green:hover { background: #3d9e69; }
+.btn-green:disabled { background: var(--bg3); color: var(--text-muted); border: 1px solid var(--border); cursor: not-allowed; opacity: 0.6; }
+
+.import-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0.65rem 0 0.5rem;
+}
+.import-note strong { color: var(--bar-solid); }
+.import-table { display: flex; flex-direction: column; gap: 3px; margin-top: 0.4rem; max-height: 240px; overflow-y: auto; }
+.import-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 80px;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.3rem 0.6rem;
+  background: var(--bg3);
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+.import-row.import-dupe { opacity: 0.4; }
+.import-row-grade { font-weight: 700; color: var(--accent2); font-size: 0.75rem; }
+.import-row-name { color: var(--text); }
+.import-row-status { font-size: 0.72rem; color: var(--text-muted); text-align: right; }
+.import-row:not(.import-dupe) .import-row-status { color: var(--bar-solid); }
+
 /* === Footer === */
 footer {
   text-align: center;
